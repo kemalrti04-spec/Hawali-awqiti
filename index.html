@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حوّلي أوقيتي</title>
+<style>
+:root{--g:#006233;--g2:#0a7a42;--red:#d01c1f;--gold:#ffd700;--card:#fff;--tx:#12301f;--mu:#5b7466;--fd:#f1f7f3}
+@media(prefers-color-scheme:dark){:root{--card:#14241b;--tx:#e8f5ec;--mu:#9bb5a5;--fd:#1d3326}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--g);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;color:var(--tx);display:flex;justify-content:center;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.frame{width:100%;max-width:460px;border:4px solid var(--gold);border-radius:18px;overflow:hidden;background:var(--g);align-self:flex-start}
+.bar{height:20px;background:#fff}
+.in{padding:16px;background:linear-gradient(160deg,var(--g2),var(--g))}
+.hd{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:12px}
+.hd svg{width:46px;height:46px}.hd h1{margin:0;font-size:22px;flex:1}
+.hd small{color:var(--gold);display:block;font-size:12px}
+.card{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:70px;background:rgba(255,255,255,.15);color:#fff;border:0;padding:9px 6px;border-radius:10px;font-size:14px;font-family:inherit}
+.tabs button.on{background:var(--gold);color:#3a2f00;font-weight:700}
+label{font-size:13px;color:var(--mu);display:block;margin-bottom:4px}
+.row{background:var(--fd);border-radius:12px;padding:10px 12px}
+input,select{width:100%;border:0;background:transparent;font-size:20px;color:var(--tx);outline:none;font-family:inherit;direction:ltr;text-align:right}
+select{direction:rtl;font-size:16px}
+.res{font-size:24px;font-weight:700;color:var(--g);direction:ltr;text-align:right;min-height:32px}
+@media(prefers-color-scheme:dark){.res{color:#5fd68f}}
+button{font-family:inherit;border:0;cursor:pointer;border-radius:12px;font-size:16px;padding:12px}
+button:disabled{opacity:.6}
+.main{background:var(--g);color:#fff;font-weight:700}
+.gold{background:var(--gold);color:#3a2f00;font-weight:700;align-self:center;padding:9px 16px}
+.sm{padding:6px 14px;font-size:14px}
+.out{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:6px 10px;font-size:13px}
+.bals{display:flex;gap:8px}.bals div{flex:1;background:var(--fd);border-radius:12px;padding:10px;text-align:center}
+.bals span{display:block;font-size:12px;color:var(--mu)}.bals b{font-size:18px;direction:ltr;display:block}
+.note{font-size:13px;color:var(--mu);text-align:center}
+.msg{font-size:13px;text-align:center;min-height:18px;color:var(--red)}
+.addr{direction:ltr;text-align:left;word-break:break-all;user-select:all;font-size:14px;margin:4px 0 8px}
+.item{border-bottom:1px solid var(--fd);padding:8px 0;font-size:14px;line-height:1.7}
+.hide{display:none!important}
+h3{margin:4px 0;font-size:16px}
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="bar"></div>
+<div class="in">
+ <div class="hd">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="m"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="38" r="32" fill="#000"/></mask></defs><circle cx="50" cy="58" r="38" fill="#ffd700" mask="url(#m)"/><polygon fill="#ffd700" points="50,24 52.94,31.95 61.41,32.29 54.76,37.55 57.05,45.71 50,41 42.95,45.71 45.24,37.55 38.59,32.29 47.06,31.95"/></svg>
+  <h1>حوّلي أوقيتي<small id="who">الأوقية ⇄ الدرهم</small></h1>
+  <button class="out hide" id="lo" onclick="out()">خروج</button>
+ </div>
+
+ <div id="auth" class="card hide">
+  <div class="tabs" style="margin:0"><button id="tIn" class="on" onclick="setMode('in')">دخول</button><button id="tUp" onclick="setMode('up')">حساب جديد</button></div>
+  <div class="row"><label>رقم هاتفك</label><input id="ph" type="tel" inputmode="numeric" placeholder="222XXXXXXXX" autocomplete="username"></div>
+  <div class="row"><label>الرمز السري (6 أرقام)</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+  <div class="msg" id="am"></div>
+  <button class="main" id="go" onclick="go()">دخول</button>
+ </div>
+
+ <div id="app" class="hide">
+  <div class="tabs">
+   <button id="t-home" onclick="tab('home')">الرئيسية</button>
+   <button id="t-pay" onclick="tab('pay')">شحن</button>
+   <button id="t-hist" onclick="tab('hist')">السجل</button>
+   <button id="t-adm" class="hide" onclick="tab('adm')">المسؤول</button>
+  </div>
+  <div class="card" id="view"></div>
+ </div>
+</div>
+<div class="bar"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script>
+var SB_URL="https://ehpvcbjjrfdkvqgcauah.supabase.co",SB_KEY="sb_publishable_dHm39aSHFIkGJjCNHfSVbQ_S-RmuMgY";
+var $=function(i){return document.getElementById(i)};
+var esc=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var fmt=function(n){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
+var sb,me=null,S={},isAdmin=false,dir="MRU",mode="in",qt;
+var MN={bankily:"Bankily (بنكيلي)",sedad:"Sedad (سداد)",bimbank:"Bimbank (بنك)",usdt_bep20:"USDT — شبكة BEP20"};
+var ST={pending:"قيد المراجعة",approved:"مقبول ✓",rejected:"مرفوض"};
+var unit=function(c){return c==="MRU"?"أوقية":c==="MAD"?"درهم":c};
+
+function msg(el,t,ok){el.textContent=t;el.style.color=ok?"var(--g)":"var(--red)"}
+function err(e){var m=(e&&e.message)||String(e),map=[["Invalid login","الرقم أو الرمز السري غير صحيح"],["already registered","هذا الرقم مسجَّل، سجّل الدخول"],["below minimum","المبلغ أقل من الحد الأدنى"],["insufficient","رصيدك غير كافٍ"],["duplicate","رقم العملية مستعمل من قبل"],["Password should","الرمز السري 6 أرقام على الأقل"],["rate limit","محاولات كثيرة، انتظر قليلًا"],["invalid","بيانات غير صالحة"]];
+ for(var i=0;i<map.length;i++)if(m.indexOf(map[i][0])>-1)return map[i][1];return m}
+function show(id){$("auth").classList.toggle("hide",id!=="auth");$("app").classList.toggle("hide",id!=="app");$("lo").classList.toggle("hide",id!=="app")}
+
+function setMode(m){mode=m;$("tIn").classList.toggle("on",m==="in");$("tUp").classList.toggle("on",m==="up");$("go").textContent=m==="in"?"دخول":"إنشاء حساب";$("am").textContent=""}
+async function go(){
+ var p=$("ph").value.replace(/\D/g,""),pin=$("pin").value;
+ if(p.length<8)return msg($("am"),"اكتب رقم هاتفك كاملًا");
+ if(!/^\d{6}$/.test(pin))return msg($("am"),"الرمز السري 6 أرقام");
+ $("go").disabled=true;
+ var c={email:p+"@hawwili.app",password:pin};
+ var r=mode==="in"?await sb.auth.signInWithPassword(c):await sb.auth.signUp(c);
+ $("go").disabled=false;
+ if(r.error)return msg($("am"),err(r.error));
+ boot();
+}
+async function out(){await sb.auth.signOut();me=null;show("auth")}
+
+async function boot(){
+ var s=(await sb.auth.getSession()).data.session;
+ if(!s){show("auth");return}
+ me=s.user;show("app");await loadAll();tab("home");
+}
+async function loadAll(){
+ var q=function(t){return sb.from(t).select("*")};
+ var r=await Promise.all([
+  q("profiles").eq("id",me.id).maybeSingle(),
+  q("wallets").eq("user_id",me.id),
+  q("rates").eq("id",1).maybeSingle(),
+  q("pay_methods"),
+  q("deposits").eq("user_id",me.id).order("created_at",{ascending:false}).limit(10),
+  q("transactions").eq("user_id",me.id).order("created_at",{ascending:false}).limit(15)]);
+ S={profile:r[0].data,wallets:r[1].data||[],rates:r[2].data,pays:r[3].data||[],deps:r[4].data||[],txs:r[5].data||[]};
+ isAdmin=!!(S.profile&&S.profile.role==="admin");
+ $("t-adm").classList.toggle("hide",!isAdmin);
+ $("who").textContent=S.profile?S.profile.phone:"";
+}
+function tab(n){
+ ["home","pay","hist","adm"].forEach(function(x){$("t-"+x).classList.toggle("on",x===n)});
+ ({home:vHome,pay:vPay,hist:vHist,adm:vAdm})[n]();
+}
+function bal(c){var w=S.wallets.find(function(x){return x.currency===c});return w?w.balance:0}
+
+/* ---------- الرئيسية: المبادلة ---------- */
+function vHome(){
+ $("view").innerHTML='<div class="bals"><div><span>أوقية (MRU)</span><b>'+fmt(bal("MRU"))+'</b></div><div><span>درهم (MAD)</span><b>'+fmt(bal("MAD"))+'</b></div></div>'+
+ '<div class="row"><label>من: <b id="fl"></b></label><input id="amt" type="number" inputmode="decimal" placeholder="0"></div>'+
+ '<button class="gold" onclick="flip()">⇅ عكس الاتجاه</button>'+
+ '<div class="row"><label>ستستلم تقريبًا</label><div class="res" id="q">—</div></div>'+
+ '<div class="note" id="info"></div><div class="msg" id="em"></div>'+
+ '<button class="main" onclick="doEx()">تأكيد المبادلة</button>';
+ $("amt").oninput=quote;upd();
+}
+function upd(){
+ var r=S.rates||{},min=dir==="MRU"?r.min_mru:r.min_mad;
+ $("fl").textContent=dir==="MRU"?"الأوقية (MRU)":"الدرهم (MAD)";
+ $("info").textContent="1 درهم = "+r.mru_per_mad+" أوقية · الحد الأدنى: "+fmt(min)+" "+unit(dir);
+}
+function flip(){dir=dir==="MRU"?"MAD":"MRU";$("q").textContent="—";upd();quote()}
+function quote(){
+ clearTimeout(qt);var v=parseFloat($("amt").value);
+ if(!(v>0)){$("q").textContent="—";return}
+ qt=setTimeout(async function(){
+  var r=await sb.rpc("quote",{p_from:dir,p_amount:v});
+  $("q").textContent=r.error?"يظهر بعد التأكيد":fmt(r.data)+" "+(dir==="MRU"?"درهم":"أوقية");
+ },350);
+}
+async function doEx(){
+ var v=parseFloat($("amt").value),em=$("em"),min=dir==="MRU"?S.rates.min_mru:S.rates.min_mad;
+ if(!(v>0))return msg(em,"اكتب المبلغ");
+ if(v<min)return msg(em,"الحد الأدنى "+fmt(min)+" "+unit(dir));
+ if(v>bal(dir))return msg(em,"رصيدك غير كافٍ، اشحن حسابك أولًا");
+ if(!confirm("تأكيد مبادلة "+fmt(v)+" "+unit(dir)+"؟"))return;
+ var r=await sb.rpc("exchange",{p_from:dir,p_amount:v});
+ if(r.error)return msg(em,err(r.error));
+ await loadAll();vHome();
+ msg($("em"),"تمت المبادلة ✓ استلمت "+fmt(r.data.received)+" "+unit(r.data.to),1);
+}
+
+/* ---------- الشحن ---------- */
+function vPay(){
+ var pl=S.pays.map(function(p){return '<div class="row"><label>'+(MN[p.method]||esc(p.label))+'</label>'+(p.account?'<div class="addr">'+esc(p.account)+'</div><button class="gold sm" onclick="cp(\''+p.method+'\',this)">نسخ</button>':'<div class="note">لم يُحدَّد بعد</div>')+'</div>'}).join("");
+ var opt=S.pays.map(function(p){return '<option value="'+p.method+'">'+(MN[p.method]||esc(p.label))+'</option>'}).join("");
+ var dl=S.deps.map(function(d){return '<div class="item">'+fmt(d.amount)+' '+unit(d.currency)+' — '+(MN[d.method]||d.method)+'<br><span class="note">'+ST[d.status]+(d.note?' · '+esc(d.note):'')+'</span></div>'}).join("")||'<div class="note">لا طلبات بعد</div>';
+ $("view").innerHTML='<h3>1) حوّل المبلغ إلى أحد الحسابات</h3>'+pl+
+ '<div class="note">⚠ USDT: استعمل شبكة BEP20 فقط، فالتحويل بشبكة أخرى قد يضيع المبلغ.</div>'+
+ '<h3>2) أرسل بيانات التحويل</h3>'+
+ '<div class="row"><label>طريقة الدفع</label><select id="dm">'+opt+'</select></div>'+
+ '<div class="row"><label>العملة</label><select id="dc"><option value="MRU">أوقية MRU</option><option value="MAD">درهم MAD</option><option value="USDT">USDT</option></select></div>'+
+ '<div class="row"><label>المبلغ المحوَّل</label><input id="da" type="number" inputmode="decimal"></div>'+
+ '<div class="row"><label>رقم العملية أو Hash</label><input id="dr" style="font-size:15px"></div>'+
+ '<div class="msg" id="dg"></div><button class="main" onclick="sendDep()">إرسال الطلب</button>'+
+ '<h3>طلباتك</h3>'+dl;
+}
+function cp(k,b){var p=S.pays.find(function(x){return x.method===k});
+ try{navigator.clipboard.writeText(p.account).then(function(){b.textContent="تم النسخ ✓"},function(){b.textContent="انسخ يدويًا"})}catch(e){b.textContent="انسخ يدويًا"}}
+async function sendDep(){
+ var a=parseFloat($("da").value),r=$("dr").value.trim();
+ if(!(a>0)||r.length<4)return msg($("dg"),"أكمل المبلغ ورقم العملية");
+ var x=await sb.from("deposits").insert({user_id:me.id,method:$("dm").value,currency:$("dc").value,amount:a,reference:r});
+ if(x.error)return msg($("dg"),err(x.error));
+ await loadAll();vPay();msg($("dg"),"أُرسل الطلب، يُضاف الرصيد بعد المراجعة ✓",1);
+}
+
+/* ---------- السجل ---------- */
+function vHist(){
+ $("view").innerHTML="<h3>آخر العمليات</h3>"+(S.txs.map(function(t){
+  var d=new Date(t.created_at).toLocaleString("ar");
+  return '<div class="item">'+(t.kind==="exchange"?'مبادلة: '+fmt(t.from_amount)+' '+unit(t.from_currency)+' ← '+fmt(t.to_amount)+' '+unit(t.to_currency):'شحن: +'+fmt(t.to_amount)+' '+unit(t.to_currency))+'<br><span class="note">'+d+'</span></div>'}).join("")||'<div class="note">لا عمليات بعد</div>');
+}
+
+/* ---------- المسؤول ---------- */
+async function vAdm(){
+ $("view").innerHTML='<div class="note">جارٍ التحميل…</div>';
+ var r=await Promise.all([
+  sb.from("deposits").select("*,profiles!deposits_user_id_fkey(phone)").eq("status","pending").order("created_at"),
+  sb.from("profit_log").select("currency,amount"),
+  sb.from("admin_settings").select("*").eq("id",1).maybeSingle()]);
+ var sum={MRU:0,MAD:0};(r[1].data||[]).forEach(function(x){sum[x.currency]=(sum[x.currency]||0)+Number(x.amount)});
+ var m=r[2].data?r[2].data.margin_pct:2,rt=S.rates||{};
+ var pend=(r[0].data||[]).map(function(d){var u=d.currency==="USDT",ph=d.profiles?d.profiles.phone:"";
+  return '<div class="item"><b>'+esc(ph)+'</b> — '+(MN[d.method]||d.method)+'<br>'+fmt(d.amount)+' '+unit(d.currency)+'<div class="addr">'+esc(d.reference)+'</div>'+
+  '<div style="display:flex;gap:6px"><select id="ac'+d.id+'" style="width:40%;background:var(--fd);border-radius:8px;padding:6px"><option value="MRU"'+(d.currency==="MRU"?' selected':'')+'>MRU</option><option value="MAD"'+(d.currency==="MAD"?' selected':'')+'>MAD</option></select>'+
+  '<input id="aa'+d.id+'" type="number" value="'+(u?'':d.amount)+'" placeholder="المبلغ المعتمد" style="font-size:16px;background:var(--fd);border-radius:8px;padding:6px"></div>'+
+  '<div style="display:flex;gap:6px;margin-top:6px"><button class="main sm" onclick="appr(\''+d.id+'\')">✓ قبول</button><button class="sm" style="background:var(--red);color:#fff" onclick="rej(\''+d.id+'\')">✗ رفض</button></div></div>'}).join("")||'<div class="note">لا طلبات معلّقة</div>';
+ var pf=["bankily","sedad","bimbank","usdt_bep20"].map(function(k){var p=S.pays.find(function(x){return x.method===k});
+  return '<div class="row"><label>'+MN[k]+'</label><input id="p_'+k+'" value="'+esc(p?p.account:"")+'" style="font-size:15px;direction:ltr;text-align:left"></div>'}).join("");
+ $("view").innerHTML='<h3>أرباحك (لا يراها الزبائن)</h3><div class="bals"><div><span>بالدرهم</span><b>'+fmt(sum.MAD)+'</b></div><div><span>بالأوقية</span><b>'+fmt(sum.MRU)+'</b></div></div>'+
+ '<h3>طلبات الشحن المعلّقة</h3>'+pend+
+ '<h3>الإعدادات</h3>'+
+ '<div class="row"><label>1 درهم = كم أوقية</label><input id="sr" type="number" step="0.01" value="'+rt.mru_per_mad+'"></div>'+
+ '<div class="row"><label>أقل مبلغ من الأوقية</label><input id="s1" type="number" value="'+rt.min_mru+'"></div>'+
+ '<div class="row"><label>أقل مبلغ من الدرهم</label><input id="s2" type="number" value="'+rt.min_mad+'"></div>'+
+ '<div class="row"><label>نسبة ربحك %</label><input id="s3" type="number" step="0.1" value="'+m+'"></div>'+pf+
+ '<div class="msg" id="sm"></div><button class="main" onclick="saveAdm()">حفظ الإعدادات</button>';
+}
+async function appr(id){
+ var c=$("ac"+id).value,a=parseFloat($("aa"+id).value);
+ if(!(a>0))return alert("اكتب المبلغ المعتمد بعد التحقق من الدفع");
+ if(!confirm("إضافة "+fmt(a)+" "+unit(c)+" لحساب الزبون؟"))return;
+ var r=await sb.rpc("approve_deposit",{p_id:id,p_currency:c,p_amount:a});
+ if(r.error)return alert(err(r.error));vAdm();
+}
+async function rej(id){
+ if(!confirm("رفض الطلب؟"))return;
+ var r=await sb.rpc("reject_deposit",{p_id:id});
+ if(r.error)return alert(err(r.error));vAdm();
+}
+async function saveAdm(){
+ var n=function(i){return parseFloat($(i).value)},em=$("sm"),r=n("sr"),a=n("s1"),b=n("s2"),m=n("s3");
+ if(!(r>0)||!(a>=0)||!(b>=0)||!(m>=0&&m<=100))return msg(em,"تحقق من القيم");
+ var ks=["bankily","sedad","bimbank","usdt_bep20"];
+ var res=await Promise.all([
+  sb.from("rates").update({mru_per_mad:r,min_mru:a,min_mad:b}).eq("id",1),
+  sb.from("admin_settings").update({margin_pct:m}).eq("id",1)
+ ].concat(ks.map(function(k){return sb.from("pay_methods").update({account:$("p_"+k).value.trim()}).eq("method",k)})));
+ var bad=res.find(function(x){return x.error});
+ if(bad)return msg(em,err(bad.error));
+ await loadAll();msg(em,"تم الحفظ ✓",1);
+}
+
+/* ---------- البدء ---------- */
+if(!window.supabase){$("auth").classList.remove("hide");msg($("am"),"تعذّر تحميل المكتبة، تحقق من الإنترنت")}
+else{sb=supabase.createClient(SB_URL,SB_KEY);$("pin").onkeydown=function(e){if(e.key==="Enter")go()};boot()}
+</script>
+</body>
+</html>
